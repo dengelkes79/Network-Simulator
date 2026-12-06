@@ -15,6 +15,16 @@ Network Simulator focuses on troubleshooting routing changes and working with ph
 
 [Cisco's Packet Tracer 8.2 FAQ](https://prelogin-authoring.netacad.com/sites/default/files/cisco-packet-tracer-faq.pdf) documents support for common routing protocols, Multiuser, and external application integration. The comparison above focuses on Network Simulator's built-in workflows. It does not claim that every Packet Tracer version or extension lacks an equivalent.
 
+### Routing features
+
+| Feature | Network Simulator v0.1.0 | Cisco Packet Tracer documentation |
+| --- | --- | --- |
+| IS-IS | Simulated IS-IS neighbor formation, link-state database inspection, and learned routes. Use `show isis neighbors` and `show isis database` to inspect the control plane. [Implementation](TopologyIsisRouting.cs) | IS-IS is not listed in Cisco's protocol overview. |
+| MPLS and LDP | The IOS router model supports `mpls ip` on eligible global IPv4 interfaces. Inspect modeled LDP neighbors and IPv4 loopback label entries with `show mpls ldp neighbor` and `show mpls forwarding-table`. This comparison covers label inspection only. [Implementation](TopologyMpls.cs) | MPLS and LDP are not listed in Cisco's protocol overview. |
+| VRF-Lite | Use separate IPv4 routing tables and bind interfaces to VRFs. The IOS router model supports per-VRF static routes and OSPF and EIGRP routing. [Static routing](TopologyStaticRouting.cs), [OSPF](TopologyOspfVrf.cs), [EIGRP](TopologyEigrpVrf.cs) | VRF-Lite is not listed in Cisco's routing overview. Cisco does list OSPF and EIGRP. |
+
+Cisco references for this comparison include the [Packet Tracer Help protocol overview](https://tutorials.ptnetacad.net/help/default/intro.htm), the [Packet Tracer 8.2 protocol table](https://prelogin-authoring.netacad.com/sites/default/files/cisco-packet-tracer-faq.pdf#page=5), and the [Packet Tracer 9.0 changes](https://tutorials.ptnetacad.net/help/default/whatsNew.htm). An omission from these references reflects the scope of the documentation. Command support can vary by Packet Tracer version and device.
+
 ## Build and run
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows. From the repository root, run:
