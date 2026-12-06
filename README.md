@@ -2,6 +2,19 @@
 
 Network Simulator is an independent Windows desktop application for building simulated networks, configuring devices through terminal consoles, and studying routing and switching. It supports importing compatible Cisco Packet Tracer `.pkt` files. Import support varies by device and feature. No labs, exam files, or packet captures are included.
 
+## How it differs from Packet Tracer
+
+Network Simulator focuses on troubleshooting routing changes and working with physical lab equipment from the same topology editor.
+
+| Workflow | Network Simulator |
+| --- | --- |
+| Connect a simulated topology to physical Ethernet | The Cloud device offers preview modes for physical DHCP and Layer 2 bridging through a wired Windows adapter using Npcap. It also offers host-backed NAT. |
+| Work with real equipment from the topology editor | **Connect Live SSH** opens a session to a reachable SSH device. The Ethernet bridge also includes preview options for selected routing exchanges, such as OSPF. |
+| Analyze routing changes and collect console output | **Routing Analyzer** exposes routing and adjacency events in Simulation mode. **Start Logging All** saves separate logs for device consoles so their messages can be compared after a change. |
+| Build and run from source | The standalone Windows application is available as GPL-licensed source and does not require a Cisco Networking Academy login. |
+
+[Cisco's Packet Tracer 8.2 FAQ](https://prelogin-authoring.netacad.com/sites/default/files/cisco-packet-tracer-faq.pdf) documents support for common routing protocols, Multiuser, and external application integration. The comparison above focuses on Network Simulator's built-in workflows. It does not claim that every Packet Tracer version or extension lacks an equivalent.
+
 ## Build and run
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows. From the repository root, run:
