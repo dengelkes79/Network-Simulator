@@ -1,0 +1,9 @@
+PacketTracerDecoder.cs is licensed under GNU GPL version 3 or later.
+It implements the network lab container documented by aacanadaa in
+packet-tracer-pkt-format, revision 3edcc65e56a51f381643ccc1a99b63423f0626c1.
+The upstream project is licensed under GNU GPL version 3 or later.
+https://github.com/aacanadaa/packet-tracer-pkt-format/blob/3edcc65e56a51f381643ccc1a99b63423f0626c1/docs/FORMAT_SPECIFICATION.md
+
+CertExam Studio uses Bouncy Castle's Twofish and EAX implementation and .NET
+zlib decompression. The C# decoder supports reading normal Packet Tracer labs.
+See PacketTracerFormat.GPL-3.0.txt for the GNU GPL version 3 license text.

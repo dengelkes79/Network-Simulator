@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+
+# Local labs, saved exams, and packet captures
+*.[pP][kK][tT]
+*.[pP][kK][aA]
+*.[cC][eE][sS][xX]
+*.[cC][eE][tT][oO][pP][oO][lL][oO][gG][yY]
+*.pcap
+*.pcapng
