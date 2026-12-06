@@ -1,0 +1,30 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and verify the Windows x64 package
+        shell: pwsh
+        run: ./scripts/package-windows.ps1 -Version $env:GITHUB_REF_NAME -OutputDirectory ./release
+      - name: Publish the tagged release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $asset = "Network-Simulator-$env:GITHUB_REF_NAME-win-x64.zip"
+          gh release create $env:GITHUB_REF_NAME "release/$asset" "release/$asset.sha256" --verify-tag --title "Network Simulator $env:GITHUB_REF_NAME" --notes "Windows x64 build with Packet Tracer import, GPL license, and third-party notices. Extract the ZIP and run Network Simulator.exe. Requires the .NET 10 Desktop Runtime (x64). No labs are included. The source archives below correspond to this release."
