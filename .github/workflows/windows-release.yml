@@ -21,10 +21,23 @@ jobs:
       - name: Build and verify the Windows x64 package
         shell: pwsh
         run: ./scripts/package-windows.ps1 -Version $env:GITHUB_REF_NAME -OutputDirectory ./release
+      - name: Build and verify the self-contained Windows installer
+        shell: pwsh
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          $compiler = Join-Path $env:RUNNER_TEMP 'InnoSetup'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $setup
+          if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ine '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732') {
+            throw 'Inno Setup compiler checksum mismatch.'
+          }
+          $process = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=""$compiler""" -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Inno Setup installation failed ($($process.ExitCode))." }
+          ./scripts/package-installer.ps1 -Version $env:GITHUB_REF_NAME -OutputDirectory ./release -InnoCompiler (Join-Path $compiler 'ISCC.exe')
       - name: Publish the tagged release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $asset = "Network-Simulator-$env:GITHUB_REF_NAME-win-x64.zip"
-          gh release create $env:GITHUB_REF_NAME "release/$asset" "release/$asset.sha256" --verify-tag --title "Network Simulator $env:GITHUB_REF_NAME" --notes "Windows x64 build with Packet Tracer import, GPL license, and third-party notices. Extract the ZIP and run Network Simulator.exe. Requires the .NET 10 Desktop Runtime (x64). No labs are included. The source archives below correspond to this release."
+          $installer = "Network-Simulator-$env:GITHUB_REF_NAME-win-x64-setup.exe"
+          gh release create $env:GITHUB_REF_NAME "release/$asset" "release/$asset.sha256" "release/$installer" "release/$installer.sha256" --verify-tag --title "Network Simulator $env:GITHUB_REF_NAME" --notes "Windows x64 build with Packet Tracer import, GPL license, and third-party notices. The self-contained Setup.exe includes the runtime. The portable ZIP requires the .NET 10 Desktop Runtime (x64). No labs are included. The source archives below correspond to this release."

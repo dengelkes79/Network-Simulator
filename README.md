@@ -25,6 +25,10 @@ Network Simulator focuses on troubleshooting routing changes and working with ph
 
 Cisco references for this comparison include the [Packet Tracer Help protocol overview](https://tutorials.ptnetacad.net/help/default/intro.htm), the [Packet Tracer 8.2 protocol table](https://prelogin-authoring.netacad.com/sites/default/files/cisco-packet-tracer-faq.pdf#page=5), and the [Packet Tracer 9.0 changes](https://tutorials.ptnetacad.net/help/default/whatsNew.htm). An omission from these references reflects the scope of the documentation. Command support can vary by Packet Tracer version and device.
 
+## Windows downloads
+
+The [GitHub releases](https://github.com/dengelkes79/Network-Simulator/releases) provide a Windows x64 installer beginning with v0.1.2 and a portable ZIP. Setup adds a Start menu shortcut and registers an uninstaller. The installed app includes its own .NET runtime. When Setup cannot find a shared .NET 10 Desktop Runtime (x64), it selects a task that downloads and runs Microsoft's installer. You can clear that task for an offline install. The portable ZIP requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0).
+
 ## Build and run
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows. From the repository root, run:
