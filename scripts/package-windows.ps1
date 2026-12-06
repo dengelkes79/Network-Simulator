@@ -16,7 +16,9 @@ try {
     dotnet publish $project -c Release -r win-x64 --self-contained false -o $staging
     if ($LASTEXITCODE -ne 0) { throw 'Windows publish failed.' }
 
-    foreach ($path in @('Network Simulator.exe', 'Network Simulator.dll', 'LICENSE',
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../README.md') -Destination $staging
+
+    foreach ($path in @('Network Simulator.exe', 'Network Simulator.dll', 'LICENSE', 'README.md',
             'ThirdPartyNotices/README.md', 'ThirdPartyNotices/PacketTracerFormat.txt',
             'ThirdPartyNotices/PacketTracerFormat.GPL-3.0.txt')) {
         if (!(Test-Path -LiteralPath (Join-Path $staging $path) -PathType Leaf)) {
