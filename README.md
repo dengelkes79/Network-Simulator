@@ -27,7 +27,12 @@ Cisco references for this comparison include the [Packet Tracer Help protocol ov
 
 ## Windows downloads
 
-The [GitHub releases](https://github.com/dengelkes79/Network-Simulator/releases) provide a Windows x64 installer beginning with v0.1.2 and a portable ZIP. Setup adds a Start menu shortcut and registers an uninstaller. The installed app includes its own .NET runtime. When Setup cannot find a shared .NET 10 Desktop Runtime (x64), it selects a task that downloads and runs Microsoft's installer. You can clear that task for an offline install. The portable ZIP requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0).
+| Download | When you need the .NET 10 Desktop Runtime |
+| --- | --- |
+| [Windows x64 installer (.exe)](https://github.com/dengelkes79/Network-Simulator/releases/download/v0.1.2/Network-Simulator-v0.1.2-win-x64-setup.exe) | The installed app includes its own runtime. If Setup cannot find the shared runtime, it preselects a task to download and install it from Microsoft. Clear that task for an offline installation. |
+| [Portable Windows x64 ZIP](https://github.com/dengelkes79/Network-Simulator/releases/download/v0.1.2/Network-Simulator-v0.1.2-win-x64.zip) | Install the shared [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) if it is missing. Then extract the ZIP and run `Network Simulator.exe`. |
+
+See the [v0.1.2 release](https://github.com/dengelkes79/Network-Simulator/releases/tag/v0.1.2) for SHA-256 checksums and the matching source.
 
 ## Build and run
 
