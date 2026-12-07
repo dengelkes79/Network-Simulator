@@ -124,7 +124,10 @@ internal static class TopologySwitchAcl
             if (index + 1 < path.Count && path[index + 1] is { } outgoing && outgoing.From == device &&
                 config.SecurePorts.GetValueOrDefault(outgoing.FromPort)?.Disabled == true) return false;
             if (IngressAllowed(device, edge.ToPort, edge.Vlan, sourceMac, destinationMac, etherType, ipv4, ipv6, count, out string policy))
+            {
+                if (count) TopologyVlans.LearnMac(device, edge.ToPort, edge.Vlan, sourceMac);
                 continue;
+            }
             if (count)
                 TopologyVlans.Observe(topology, path.Take(index + 1).ToList(), etherType == 0x0806 ? "ARP" : ipv6 != null ? "IPv6" : "IPv4",
                     ipv6?.Source.ToString() ?? (ipv4 is { } from ? TopologyStaticRouting.Format(from.Source) : ""),

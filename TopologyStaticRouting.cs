@@ -906,6 +906,16 @@ namespace CertExamStudio_V2._0
             {
                 if(!ParseIp(nic.Value.Address,out uint address)||address!=hop)continue;
                 var path=TopologyVlans.Path(topology,source,route.Port,endpoint,nic.Key);
+                if (success && path != null &&
+                    TopologySwitchAcl.Mac(source.MacAddressFor(route.Port), out ulong sourceMac) &&
+                    TopologySwitchAcl.Mac(endpoint.MacAddressFor(nic.Key), out ulong replyMac))
+                {
+                    foreach (var edge in path)
+                    {
+                        TopologyVlans.LearnMac(edge.To, edge.ToPort, edge.Vlan, sourceMac);
+                        TopologyVlans.LearnMac(edge.From, edge.FromPort, edge.Vlan, replyMac);
+                    }
+                }
                 // Routed bundles resolve to a physical member with no VLAN.
                 if (path == null || !path.Any(e => e.Vlan == 0 || TopologyWireless.WirelessPort(e.FromPort) ||
                     e.Tag > 0 || TopologyLocalSpan.Monitors(e.From, e.FromPort) || TopologyLocalSpan.Monitors(e.To, e.ToPort) ||

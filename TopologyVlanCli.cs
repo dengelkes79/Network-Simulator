@@ -50,6 +50,11 @@ namespace CertExamStudio_V2._0
         private bool ExecuteVlan(string[] tokens,out string response)
         {
             response="";string c=string.Join(" ",tokens).ToLowerInvariant();
+            if (_mode == 1 && IsSwitch && c is "show mac address-table" or "show mac-address-table")
+            {
+                response = TopologyVlans.ShowMacTable(_device, _topology);
+                return true;
+            }
             if(_mode==1&&c is "show interfaces trunk" or "show interfaces switchport")
             {
                 if(!IsSwitch){response="% Switchport inspection requires a switch.";return true;}

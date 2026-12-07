@@ -94,7 +94,8 @@ internal static class TopologyEthernetFrames
                         continue;
                     }
                 }
-                // Flooding is intentional in this first frame plane; no fabricated MAC table.
+                if (observe) TopologyVlans.LearnMac(d, item.Port, vlan, ReadMac(item.Frame.AsSpan(6, 6)));
+                // This frame plane floods eligible ports independently of the diagnostic table.
                 receive(new(d,item.Port,(byte[])item.Frame.Clone()));
                 foreach(var output in d.Interfaces.Where(p=>p!=item.Port&&!p.StartsWith("Vlan",StringComparison.OrdinalIgnoreCase)&&!TopologyVlans.Subinterface(p)))
                 {

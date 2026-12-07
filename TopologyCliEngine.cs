@@ -1081,7 +1081,7 @@ namespace CertExamStudio_V2._0
             }
         }
         private IEnumerable<string[]> SpanningTreeExecGrammar() =>
-            IsSwitch ? new[] { new[] { "show", "spanning-tree" }, new[] { "show", "spanning-tree", "vlan", "<vlan>" }, new[] { "show", "spanning-tree", "inconsistentports" } }
+            IsSwitch ? new[] { new[] { "show", "mac", "address-table" }, new[] { "show", "mac-address-table" }, new[] { "show", "spanning-tree" }, new[] { "show", "spanning-tree", "vlan", "<vlan>" }, new[] { "show", "spanning-tree", "inconsistentports" } }
                 : Array.Empty<string[]>();
 
         private bool SupportsSpanningTreeStatus =>

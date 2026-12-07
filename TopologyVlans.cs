@@ -7,6 +7,54 @@ namespace CertExamStudio_V2._0
     // Logical 802.1Q forwarding. Tags are metadata, never constructed Ethernet bytes.
     internal static class TopologyVlans
     {
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TopologyCliState,
+            Dictionary<(int Vlan, ulong Mac), (string Port, long Seen)>> MacTables = new();
+
+        private static void AgeMacTable(Dictionary<(int Vlan, ulong Mac), (string Port, long Seen)> table,
+            TopologyDevice device, long now)
+        {
+            foreach (var row in table.Where(row => now - row.Value.Seen >= 300_000 ||
+                !TopologyLinkRuntime.AdministrativeUp(device, row.Value.Port) ||
+                !Member(device, row.Value.Port, row.Key.Vlan)).ToArray())
+                table.Remove(row.Key);
+        }
+
+        internal static void LearnMac(TopologyDevice device, string port, int vlan, ulong mac)
+        {
+            if (!Switch(device) || vlan < 1 || mac == 0 || ((mac >> 40) & 1) != 0 || !Member(device, port, vlan)) return;
+            var table = MacTables.GetOrCreateValue(device.Cli);
+            lock (table)
+            {
+                long now = Environment.TickCount64;
+                var key = (vlan, mac);
+                if (table.Count >= 4096 && !table.ContainsKey(key))
+                {
+                    AgeMacTable(table, device, now);
+                    if (table.Count >= 4096) table.Remove(table.MinBy(row => row.Value.Seen).Key);
+                }
+                table[key] = (port, now);
+            }
+        }
+
+        internal static string ShowMacTable(TopologyDevice device, NetworkTopologyData? topology)
+        {
+            var rows = new List<string>();
+            if (MacTables.TryGetValue(device.Cli, out var table))
+            {
+                lock (table)
+                {
+                    AgeMacTable(table, device, Environment.TickCount64);
+                    foreach (var row in table.OrderBy(row => row.Key.Vlan).ThenBy(row => row.Key.Mac))
+                    {
+                        if (topology != null && !TopologyLinkRuntime.IsOperational(topology, device, row.Value.Port)) continue;
+                        rows.Add($"{row.Key.Vlan,4}    {TopologyMacRule.Mac(row.Key.Mac),-15} DYNAMIC     {row.Value.Port}");
+                    }
+                }
+            }
+            return "          Mac Address Table\nVlan    Mac Address     Type        Ports\n" +
+                string.Join("\n", rows.Append($"Total Mac Addresses for this criterion: {rows.Count}"));
+        }
+
         internal static bool Switch(TopologyDevice d) => d.Kind is "Switch" or "Layer3Switch";
         internal static string Parent(string port) => port.Contains('.') ? port[..port.IndexOf('.')] : port;
         internal static bool Subinterface(string port) => port.Contains('.');
