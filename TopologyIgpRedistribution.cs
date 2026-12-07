@@ -114,9 +114,15 @@ internal static class TopologyIgpRedistribution
                 sources=sources.Concat(TopologyRipRouting.Learned(b,t)
                     .Where(r=>r.Mask!=0&&r.Origin!="EIGRP"&&!TopologyRedistribution.ConnectedOrStaticWins(b,t,r.Network,r.Mask,120))
                     .Select(r=>(new Prefix(r.Network,r.Mask),rip,RipOrigin)));
-            if (f.EigrpStaticSeed is { } staticSeed)
+            if (f.EigrpRedistributeStatic || f.EigrpStaticSeed != null)
                 sources = sources.Concat(TopologyStaticRouting.NativeStaticRoutes(b, t)
-                    .Select(route => (new Prefix(route.Network, route.Mask), new TopologyIgpImport { Seed = staticSeed }, "static")));
+                    .Select(route =>
+                    {
+                        var seed = f.EigrpStaticSeed ?? f.EigrpDefaultMetric;
+                        if (seed == null && route.NextHop == 0 && b.Cli.Running.TryGetValue(route.Port, out var port))
+                            seed = [port.EigrpBandwidthKbps ?? 1000000, port.EigrpDelayTensUsec ?? 10, 255, 1, 1500];
+                        return (new Prefix(route.Network, route.Mask), new TopologyIgpImport { Seed = seed }, "static");
+                    }));
             foreach(var (p,import,origin) in sources)
             {
                 if(ReturnsTo(p,b,t,false))continue;

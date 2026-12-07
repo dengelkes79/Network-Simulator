@@ -2247,6 +2247,7 @@ namespace CertExamStudio_V2._0
                     if(ExecuteAaa(tokens[1..], out var aaaOutput))return aaaOutput;
                     if(ExecuteMulticast(tokens.Skip(1).ToArray(),out var multicastOutput))return multicastOutput;
                     if (ExecuteSwitchAcl(tokens[1..], out var switchAclOutput)) return switchAclOutput;
+                    if (ExecuteAccess(tokens[1..], out var accessOutput)) return accessOutput;
                     if (ExecuteSwitchSecurity(tokens[1..], out var switchSecurityOutput)) return switchSecurityOutput;
                     if(ExecuteVlan(tokens.Skip(1).ToArray(),out var vlanOutput))return vlanOutput;
                     if(ExecuteEigrpIpv6(tokens[1..], out var ipv6EigrpOutput))return ipv6EigrpOutput;
@@ -2256,7 +2257,6 @@ namespace CertExamStudio_V2._0
                 if (ExecuteAuthentication(tokens.Skip(1).ToArray(),out var authOutput))return authOutput;
                 if (ExecuteNat64(tokens[1..], out var natOutput) || ExecuteNat(tokens[1..], out natOutput)) return natOutput;
                 if (ExecuteGateway(tokens.Skip(1).ToArray(), out var gatewayOutput)) return gatewayOutput;
-                if (ExecuteAccess(tokens.Skip(1).ToArray(), out var accessOutput)) return accessOutput;
                 if (ExecuteRoutingFeature(tokens.Skip(1).ToArray(), c, out var featureOutput)) return featureOutput;
                 if (ExecuteHosts(tokens.Skip(1).ToArray(), c, out var hostsOutput)) return hostsOutput;
                 if (ExecuteDhcp(tokens.Skip(1).ToArray(), c, out var dhcpOutput)) return dhcpOutput;
@@ -3906,6 +3906,8 @@ namespace CertExamStudio_V2._0
                 if (configFeatures.EigrpNoAutoSummaryConfigured) sb.Append("\n no auto-summary");
                 if (configFeatures.EigrpStaticSeed is { } staticSeed)
                     sb.Append("\n redistribute static metric ").Append(string.Join(" ", staticSeed));
+                else if (configFeatures.EigrpRedistributeStatic)
+                    sb.Append("\n redistribute static");
                 if (eigrpRouterId.Length != 0) sb.Append("\n eigrp router-id ").Append(eigrpRouterId);
                 var eigrpBfd = startupEigrp ? _state.StartupRoutingFeatures : _state.RoutingFeatures;
                 if (eigrpBfd.EigrpBfdAllInterfaces) sb.Append("\n bfd all-interfaces");

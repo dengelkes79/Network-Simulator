@@ -112,6 +112,7 @@ public sealed partial class TopologyCliEngine
 {
     private static string[][] ClassicEigrpRouterGrammar() =>
         [ ["eigrp", "router-id", "<ipv4>"], ["no", "eigrp", "router-id"], ["no", "auto-summary"],
+          ["redistribute", "static"],
           ["redistribute", "static", "metric", "<bandwidth>", "<delay>", "<reliability>", "<load>", "<mtu>"],
           ["no", "redistribute", "static"], ["exit"], ["end"] ];
 
@@ -122,8 +123,11 @@ public sealed partial class TopologyCliEngine
         var features = _state.RoutingFeatures;
         if (tokens is ["no", "auto-summary"])
             features.EigrpNoAutoSummaryConfigured = true;
-        else if (tokens is ["no", "redistribute", "static"])
+        else if (tokens is ["redistribute", "static"] or ["no", "redistribute", "static"])
+        {
+            features.EigrpRedistributeStatic = tokens[0] != "no";
             features.EigrpStaticSeed = null;
+        }
         else if (tokens is ["redistribute", "static", "metric", .. var metric] && metric.Length == 5)
         {
             var seed = metric.Select(value => int.TryParse(value, out int number) ? number : -1).ToList();
@@ -133,6 +137,7 @@ public sealed partial class TopologyCliEngine
                 return true;
             }
             features.EigrpStaticSeed = seed;
+            features.EigrpRedistributeStatic = true;
         }
         else return ExecuteClassicEigrpRouterId(tokens, out response);
         ConfigurationChanged?.Invoke();
@@ -267,6 +272,7 @@ public sealed partial class TopologyCliEngine
         _state.RoutingFeatures.ClassicEigrpRouterId = "";
         _state.RoutingFeatures.EigrpNoAutoSummaryConfigured = false;
         _state.RoutingFeatures.EigrpStaticSeed = null;
+        _state.RoutingFeatures.EigrpRedistributeStatic = false;
         _state.RoutingFeatures.EigrpBfdAllInterfaces=false;_state.RoutingFeatures.EigrpBfdInterfaces.Clear();_state.EigrpEnabled=false;_state.EigrpNetworks.Clear();_state.EigrpPassiveInterfaces.Clear();_state.EigrpRedistributeBgp=false;_state.RoutingFeatures.EigrpControls=new();_state.RoutingFeatures.EigrpOspfImport=new();_state.RoutingFeatures.EigrpIsisImport=null;_state.RoutingFeatures.EigrpRipImport=null;_state.RoutingFeatures.EigrpDefaultMetric=null;_state.RoutingFeatures.EigrpSummaries.Clear();_state.RoutingFeatures.EigrpStub=false;_state.RoutingFeatures.EigrpMinimumTrafficShare=false;_state.RoutingFeatures.EigrpVariance=1;_state.RoutingFeatures.EigrpMaximumPaths=4;if(_topology!=null)TopologyEigrpReliable.Reset(_topology,_device);}
 }
 

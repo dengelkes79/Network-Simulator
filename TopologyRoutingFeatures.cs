@@ -29,6 +29,7 @@ public sealed class TopologyRoutingFeatures
     public TopologyNat64Settings Nat64 { get; set; } = new();
     public bool EigrpNoAutoSummaryConfigured { get; set; }
     public List<int>? EigrpStaticSeed { get; set; }
+    public bool EigrpRedistributeStatic { get; set; }
     public string ClassicEigrpRouterId { get; set; } = "";
     public TopologyEigrpIpv6Settings EigrpIpv6 { get; set; } = new();
     public TopologyOspfv3Settings Ospfv3 { get; set; } = new();

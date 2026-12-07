@@ -41,9 +41,7 @@ public sealed partial class TopologyCliEngine
         if(t.Length<3||t[0]!="ip"||t[1]!="nat")return false;
         if(_device.Kind!="Router"){response="% This NAT implementation requires a router.";return true;}
         bool Host(string text,out uint ip)=>TopologyStaticRouting.ParseIp(text,out ip)&&ip!=0&&(ip>>24) is not (0 or 127 or >=224);
-        string? Port(string text)=>_device.Interfaces.FirstOrDefault(p=>p.Equals(text,StringComparison.OrdinalIgnoreCase)||
-            p.Replace("GigabitEthernet","g",StringComparison.OrdinalIgnoreCase).Equals(text,StringComparison.OrdinalIgnoreCase)||
-            p.Replace("FastEthernet","f",StringComparison.OrdinalIgnoreCase).Equals(text,StringComparison.OrdinalIgnoreCase));
+        string? Port(string text) => _device.Interfaces.FirstOrDefault(port => InterfaceNameMatches(port, text));
         if(_mode==3&&t.Length==3&&t[2] is "inside" or "outside")
         {
             if(_iface.StartsWith("Loopback",StringComparison.OrdinalIgnoreCase)||_iface=="Null0")
