@@ -29,10 +29,10 @@ Cisco references for this comparison include the [Packet Tracer Help protocol ov
 
 | Download | When you need the .NET 10 Desktop Runtime |
 | --- | --- |
-| [Windows x64 installer (.exe)](https://github.com/dengelkes79/Network-Simulator/releases/download/v0.1.4/Network-Simulator-v0.1.4-win-x64-setup.exe) | The installed app includes its own runtime. If Setup cannot find the shared runtime, it preselects a task to download and install it from Microsoft. Clear that task for an offline installation. |
-| [Portable Windows x64 ZIP](https://github.com/dengelkes79/Network-Simulator/releases/download/v0.1.4/Network-Simulator-v0.1.4-win-x64.zip) | Install the shared [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) if it is missing. Then extract the ZIP and run `Network Simulator.exe`. |
+| [Windows x64 installer (.exe)](https://github.com/dengelkes79/Network-Simulator/releases/download/v0.1.5/Network-Simulator-v0.1.5-win-x64-setup.exe) | The installed app includes its own runtime. If Setup cannot find the shared runtime, it preselects a task to download and install it from Microsoft. Clear that task for an offline installation. |
+| [Portable Windows x64 ZIP](https://github.com/dengelkes79/Network-Simulator/releases/download/v0.1.5/Network-Simulator-v0.1.5-win-x64.zip) | Install the shared [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) if it is missing. Then extract the ZIP and run `Network Simulator.exe`. |
 
-See the [v0.1.4 release](https://github.com/dengelkes79/Network-Simulator/releases/tag/v0.1.4) for SHA-256 checksums and the matching source.
+See the [v0.1.5 release](https://github.com/dengelkes79/Network-Simulator/releases/tag/v0.1.5) for SHA-256 checksums and the matching source.
 
 ## Build and run
 
@@ -43,7 +43,9 @@ dotnet build "Network Simulator.csproj" -c Release
 dotnet run --project "Network Simulator.csproj" -c Release
 ```
 
-Use the topology editor’s **File** menu to import a supported Packet Tracer file you have permission to use. Npcap is an optional, separately installed dependency for physical Ethernet features. The simulated lab features do not require it.
+Select **Insert Text** and click the canvas to add a note. Press **Enter** for a new line, click away or press **Ctrl+Enter** to save, or press **Escape** to cancel. Double-click an existing note to edit it in place.
+
+Use the topology editor’s **File** menu to import a supported Packet Tracer file you have permission to use. The Cloud device requires Npcap for physical DHCP and Layer 2 bridging through a Windows adapter. Install Npcap separately from the [official Npcap download page](https://npcap.com/#download). The Windows installer offers to open that page when it detects Npcap is missing. Simulated labs and Packet Tracer file import work without Npcap.
 
 ## License and credits
 

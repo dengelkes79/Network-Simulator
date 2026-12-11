@@ -24,6 +24,8 @@ SetupLogging=yes
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 Name: "sharedruntime"; Description: "Download and install the shared .NET 10 Desktop Runtime (x64)"; Check: NeedsSharedRuntime
 
+Name: "npcaphelp"; Description: "Open the Npcap download page for optional physical Ethernet support"; Flags: unchecked; Check: NeedsNpcap
+
 [Files]
 Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
@@ -34,12 +36,20 @@ Name: "{autodesktop}\Network Simulator"; Filename: "{app}\Network Simulator.exe"
 [Run]
 Filename: "{app}\Network Simulator.exe"; WorkingDir: "{app}"; Description: "Launch Network Simulator"; Flags: postinstall nowait skipifsilent runasoriginaluser unchecked
 
+Filename: "https://npcap.com/#download"; Description: "Open the Npcap download page"; Tasks: npcaphelp; Flags: shellexec postinstall nowait skipifsilent runasoriginaluser
+
 [Code]
 const
   DotNetRegistryKey = 'SOFTWARE\dotnet\Setup\InstalledVersions\x64';
   RuntimeUrl = 'https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.15/windowsdesktop-runtime-10.0.15-win-x64.exe';
   RuntimeHash = 'e61b030c1673edfa3c0844502eff83198c46af9e7df70dfc6e2efc5b11ea513a';
   RuntimeFile = 'windowsdesktop-runtime-win-x64.exe';
+
+function NeedsNpcap: Boolean;
+begin
+  Result := not FileExists(ExpandConstant('{sys}\Npcap\wpcap.dll')) or
+    not RegKeyExists(HKLM64, 'SYSTEM\CurrentControlSet\Services\npcap');
+end;
 
 function HasDesktopRuntimeAt(Root: String): Boolean;
 var

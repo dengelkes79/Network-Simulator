@@ -883,7 +883,8 @@ namespace CertExamStudio_V2._0
         private void BeginInlineLabel(NetworkTopologyData data, Point location, TopologyCanvasLabel? existing = null)
         {
             var editor = new TextBox { Width = 225, MinHeight = 28, FontSize = existing?.FontSize ?? 16,
-                Text = existing?.Text ?? "", AcceptsReturn = false, TextWrapping = TextWrapping.NoWrap,
+                Text = existing?.Text ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 240,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 Background = Brushes.White, BorderBrush = Brushes.DodgerBlue,
                 BorderThickness = new Thickness(1), Padding = new Thickness(3) };
             Canvas.SetLeft(editor, Math.Max(0, location.X));
@@ -891,10 +892,18 @@ namespace CertExamStudio_V2._0
             Panel.SetZIndex(editor, 500);
             _canvas.Children.Add(editor);
             bool done = false;
+            void SaveOnCanvasClick(object sender, MouseButtonEventArgs args)
+            {
+                if (editor.IsMouseOver) return;
+                Finish(true);
+                args.Handled = true;
+            }
+            _canvas.PreviewMouseLeftButtonDown += SaveOnCanvasClick;
             void Finish(bool save)
             {
                 if (done) return;
                 done = true;
+                _canvas.PreviewMouseLeftButtonDown -= SaveOnCanvasClick;
                 var text = editor.Text.Trim();
                 _canvas.Children.Remove(editor);
                 if (!save || text.Length == 0) return;
@@ -912,7 +921,7 @@ namespace CertExamStudio_V2._0
             }
             editor.KeyDown += (_, e) =>
             {
-                if (e.Key == Key.Enter) { Finish(true); e.Handled = true; }
+                if (e.Key == Key.Enter && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) { Finish(true); e.Handled = true; }
                 else if (e.Key == Key.Escape) { Finish(false); e.Handled = true; }
             };
             editor.LostKeyboardFocus += (_, _) => Finish(true);
