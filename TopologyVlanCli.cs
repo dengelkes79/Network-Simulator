@@ -47,14 +47,77 @@ namespace CertExamStudio_V2._0
             }
             vlans=vlans.Distinct().OrderBy(x=>x).ToList();return vlans.Count>0;
         }
+        private IEnumerable<string[]> SwitchDiagnosticsGrammar()
+        {
+            if (!IsSwitch) yield break;
+            yield return ["show", "interfaces", "status"];
+            foreach (string[] command in new[] { new[] { "show", "mac", "address-table" }, new[] { "show", "mac-address-table" } })
+            {
+                yield return command;
+                yield return [.. command, "dynamic"];
+                yield return [.. command, "count"];
+                yield return [.. command, "vlan", "<vlan>"];
+                yield return [.. command, "interface", "<interface>"];
+            }
+        }
+
+        private bool TrySwitchDiagnostics(string[] tokens, out string response)
+        {
+            response = "";
+            if (tokens is ["show", "interfaces", "status"])
+            {
+                var output = new StringBuilder($"{"Port",-25} {"Name",-24} {"Status",-14} VLAN");
+                foreach (var port in _device.Interfaces.Where(TopologyDiscovery.Ethernet))
+                {
+                    var config = _state.Running.GetValueOrDefault(port);
+                    var security = _state.RoutingFeatures.SwitchAcl.SecurePorts.GetValueOrDefault(port);
+                    string status = security?.Disabled == true ? "err-disabled" :
+                        !TopologyLinkRuntime.AdministrativeUp(_device, port) ? "disabled" :
+                        _topology != null && TopologyLinkRuntime.IsOperational(_topology, _device, port) ? "connected" : "notconnect";
+                    string network = config?.RoutedPort == true ? "routed" :
+                        config?.Trunk == true ? "trunk" : (config?.AccessVlan ?? 1).ToString();
+                    output.Append($"\n{port,-25} {config?.Description,-24} {status,-14} {network}");
+                }
+                response = output.ToString();
+                return true;
+            }
+
+            string[]? filter = tokens switch
+            {
+                ["show", "mac", "address-table", .. var tail] => tail,
+                ["show", "mac-address-table", .. var tail] => tail,
+                _ => null
+            };
+            if (filter == null) return false;
+            int? vlan = null;
+            string? interfaceName = null;
+            if (filter is ["vlan", var vlanText])
+            {
+                if (!ValidVlan(vlanText, out int id))
+                {
+                    response = "% VLAN ID must be between 1 and 4094.";
+                    return true;
+                }
+                vlan = id;
+            }
+            else if (filter is ["interface", var requested])
+            {
+                if (InterfaceOptions(requested) is not [var port] || !_device.Interfaces.Contains(port, StringComparer.OrdinalIgnoreCase))
+                {
+                    response = "% Invalid or ambiguous interface.";
+                    return true;
+                }
+                interfaceName = port;
+            }
+            else if (filter is not ([] or ["dynamic"] or ["count"])) return false;
+            response = TopologyVlans.ShowMacTable(_device, _topology, vlan, interfaceName, filter is ["count"]);
+            return true;
+        }
+
         private bool ExecuteVlan(string[] tokens,out string response)
         {
             response="";string c=string.Join(" ",tokens).ToLowerInvariant();
-            if (_mode == 1 && IsSwitch && c is "show mac address-table" or "show mac-address-table")
-            {
-                response = TopologyVlans.ShowMacTable(_device, _topology);
-                return true;
-            }
+            if (_mode == 1 && IsSwitch && TrySwitchDiagnostics(tokens, out response)) return true;
             if(_mode==1&&c is "show interfaces trunk" or "show interfaces switchport")
             {
                 if(!IsSwitch){response="% Switchport inspection requires a switch.";return true;}

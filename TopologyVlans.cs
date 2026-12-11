@@ -36,7 +36,7 @@ namespace CertExamStudio_V2._0
             }
         }
 
-        internal static string ShowMacTable(TopologyDevice device, NetworkTopologyData? topology)
+        internal static string ShowMacTable(TopologyDevice device, NetworkTopologyData? topology, int? vlan, string? port, bool countOnly)
         {
             var rows = new List<string>();
             if (MacTables.TryGetValue(device.Cli, out var table))
@@ -46,11 +46,14 @@ namespace CertExamStudio_V2._0
                     AgeMacTable(table, device, Environment.TickCount64);
                     foreach (var row in table.OrderBy(row => row.Key.Vlan).ThenBy(row => row.Key.Mac))
                     {
-                        if (topology != null && !TopologyLinkRuntime.IsOperational(topology, device, row.Value.Port)) continue;
+                        if ((vlan.HasValue && row.Key.Vlan != vlan.Value) ||
+                            (port != null && !row.Value.Port.Equals(port, StringComparison.OrdinalIgnoreCase)) ||
+                            (topology != null && !TopologyLinkRuntime.IsOperational(topology, device, row.Value.Port))) continue;
                         rows.Add($"{row.Key.Vlan,4}    {TopologyMacRule.Mac(row.Key.Mac),-15} DYNAMIC     {row.Value.Port}");
                     }
                 }
             }
+            if (countOnly) return $"Total Mac Addresses for this criterion: {rows.Count}";
             return "          Mac Address Table\nVlan    Mac Address     Type        Ports\n" +
                 string.Join("\n", rows.Append($"Total Mac Addresses for this criterion: {rows.Count}"));
         }
