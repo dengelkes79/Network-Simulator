@@ -14,9 +14,6 @@ namespace CertExamStudio_V2._0
     internal sealed class VirtualEigrpPacketAnalyzer : Window
     {
         private readonly NetworkTopologyData _topology;
-        private readonly TextBox _exportExam=new() {Width=58,ToolTip="Exam number for exported filename"};
-        private readonly TextBox _exportPracticeSet=new() {Width=180,ToolTip="Practice-set letter or full name from Exam Explorer"};
-        private readonly TextBox _exportQuestion=new() {Width=58,ToolTip="Question number for exported filename"};
         private readonly TextBox _output;
         private readonly DispatcherTimer _refresh = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
         private sealed class SpanRow
@@ -48,12 +45,9 @@ namespace CertExamStudio_V2._0
         private readonly TextBox _search = new() { Width = 150, Margin = new Thickness(0,0,8,0),
             ToolTip = "Search hostname, IP address, prefix, next hop, sequence or message text" };
 
-        internal VirtualEigrpPacketAnalyzer(NetworkTopologyData topology,string examNumber="",string questionNumber="",string practiceSetName="")
+        internal VirtualEigrpPacketAnalyzer(NetworkTopologyData topology)
         {
             _topology = topology;
-            _exportExam.Text=examNumber;
-            _exportPracticeSet.Text=practiceSetName;
-            _exportQuestion.Text=questionNumber;
             Title = "Network Protocol Analyzer (event summaries)";
             Width = 1050;
             Height = 630;
@@ -338,20 +332,6 @@ namespace CertExamStudio_V2._0
                 _spanMode=tabs.SelectedIndex==1;
                 Refresh();
             };
-            var identity=new WrapPanel {Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,7)};
-            identity.Children.Add(new TextBlock {Text="Export ID  Exam:",VerticalAlignment=VerticalAlignment.Center,
-                Margin=new Thickness(0,0,6,0)});
-            identity.Children.Add(_exportExam);
-            identity.Children.Add(new TextBlock {Text="  Practice set:",VerticalAlignment=VerticalAlignment.Center,
-                Margin=new Thickness(0,0,6,0)});
-            identity.Children.Add(_exportPracticeSet);
-            identity.Children.Add(new TextBlock {Text="  Question:",VerticalAlignment=VerticalAlignment.Center,
-                Margin=new Thickness(0,0,6,0)});
-            identity.Children.Add(_exportQuestion);
-            identity.Children.Add(new TextBlock {Text="  Example: E1-Exam-A-Test-Q19. Used in both export tabs.",
-                VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10,0,0,0)});
-            DockPanel.SetDock(identity,Dock.Top);
-            layout.Children.Add(identity);
             layout.Children.Add(tabs);
             // Route SPAN searches through the existing display filter without altering routing-event filters.
             _spanSearch=spanSearch;
@@ -360,17 +340,6 @@ namespace CertExamStudio_V2._0
             Closed += (_,_) => _refresh.Stop();
         }
 
-        private string ExportIdPrefix()
-        {
-            var exam=_exportExam.Text.Trim();
-            var practiceSet=_exportPracticeSet.Text.Trim();
-            var question=_exportQuestion.Text.Trim();
-            if(exam.Length==0 && practiceSet.Length==0 && question.Length==0)return "";
-            if(!int.TryParse(exam,out int e) || e<1 || !int.TryParse(question,out int q) || q<1)
-                return "";
-            // Retain the complete parent identity; do not reduce named sets to their last digit.
-            return TopologyExportIdentity.Format(exam,practiceSet,question)+"-";
-        }
         private static string SafeExportPart(string value)
         {
             if(string.IsNullOrWhiteSpace(value))return "Unknown";
@@ -406,7 +375,7 @@ namespace CertExamStudio_V2._0
             }
             var dialog=new SaveFileDialog {
                 Title="Export simulated SPAN observations",
-                FileName=ExportIdPrefix()+"CertExam-SPAN-"+SafeExportPart(_spanDevice=="*"?"AllInterfaces":_spanDevice)+"-"+SafeExportPart(_spanPort=="*"?"All":_spanPort)+"-"+SafeExportPart(_spanDirection)+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"),
+                FileName="Network-Simulator-SPAN-"+SafeExportPart(_spanDevice=="*"?"AllInterfaces":_spanDevice)+"-"+SafeExportPart(_spanPort=="*"?"All":_spanPort)+"-"+SafeExportPart(_spanDirection)+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"),
                 Filter="CSV observations (*.csv)|*.csv|JSON observations (*.json)|*.json|Text observations (*.txt)|*.txt",
                 FilterIndex=1,AddExtension=true,OverwritePrompt=true
             };
@@ -460,7 +429,7 @@ namespace CertExamStudio_V2._0
             var dialog = new SaveFileDialog
             {
                 Title = "Export protocol event summaries",
-                FileName = ExportIdPrefix()+"CertExam-Routing-"+SafeExportPart((_eventFilter.SelectedItem as string)??"All")+(_redistDirection.Length>0?"-"+SafeExportPart(_redistDirection):"")+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"),
+                FileName = "Network-Simulator-Routing-"+SafeExportPart((_eventFilter.SelectedItem as string)??"All")+(_redistDirection.Length>0?"-"+SafeExportPart(_redistDirection):"")+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"),
                 Filter = "CSV event capture (*.csv)|*.csv|JSON event capture (*.json)|*.json|Text capture (*.txt)|*.txt",
                 FilterIndex = 1,
                 AddExtension = true,

@@ -1497,7 +1497,7 @@ ConfigureDraggableLabel(toId, "to", link.Id, () => (link.ToOffsetX, link.ToOffse
             analyzerButton.Click += (_,_) => {
                 var monitor=ChooseConsoleMonitor("Routing Analyzer","Open analyzer");
                 if(monitor==null)return;
-                var analyzer = new VirtualEigrpPacketAnalyzer(_data,ExportExamNumber,ExportQuestionNumber,ExportPracticeSetName); // Unowned: independent minimize/restore.
+                var analyzer = new VirtualEigrpPacketAnalyzer(_data); // Unowned: independent minimize/restore.
                 var transform=System.Windows.PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice
                     ?? System.Windows.Media.Matrix.Identity;
                 var topLeft=transform.Transform(new Point(monitor.WorkLeft,monitor.WorkTop));
