@@ -1438,6 +1438,99 @@ namespace CertExamStudio_V2._0
             _ => ""
         };
 
+        private static string DescribeHelpCommand(string command, int mode) => command switch
+        {
+            "enable" when mode >= 2 => "Configure privileged EXEC authentication",
+            "ip" when mode < 2 => "Run IPv4 operational commands",
+            "ipv6" when mode < 2 => "Run IPv6 operational commands",
+            "enable" => "Enter privileged EXEC mode",
+            "disable" => "Return to user EXEC mode",
+            "exit" => "Leave the current CLI mode",
+            "logout" => "Close the console session",
+            "ping" => "Test reachability with ICMP echo requests",
+            "show" => "Display system and protocol information",
+            "ssh" => "Open an SSH client session",
+            "telnet" => "Open a Telnet client session",
+            "traceroute" => "Trace the path to a destination",
+            "clear" => "Reset operational state or counters",
+            "clock" => "Manage the device clock",
+            "configure" => "Enter configuration mode",
+            "copy" => "Copy a configuration",
+            "debug" => "Enable diagnostic output",
+            "delete" => "Delete a simulated configuration file",
+            "erase" => "Erase saved configuration",
+            "no" => "Negate a command or reset a setting",
+            "reload" => "Restart the simulated device",
+            "simulate" => "Trigger a simulated event",
+            "terminal" => "Set terminal session options",
+            "test" => "Run a diagnostic test",
+            "undebug" => "Disable diagnostic output",
+            "write" => "Save or display the running configuration",
+            "aaa" => "Configure authentication, authorization, and accounting",
+            "access-list" => "Add or remove access list entries",
+            "banner" => "Configure a login message",
+            "cdp" => "Configure Cisco Discovery Protocol",
+            "class-map" => "Define traffic classification rules",
+            "control-plane" => "Configure control-plane policy",
+            "crypto" => "Configure cryptographic settings",
+            "do" => "Run an EXEC command from configuration mode",
+            "end" => "Return to privileged EXEC mode",
+            "flow" => "Configure flow monitoring",
+            "hostname" => "Set the device hostname",
+            "interface" => "Select an interface to configure",
+            "ip" => "Configure IPv4 features",
+            "ipv6" => "Configure IPv6 features",
+            "key" => "Configure key chains",
+            "line" => "Configure console or remote access lines",
+            "lldp" => "Configure Link Layer Discovery Protocol",
+            "logging" => "Configure system logging",
+            "nat64" => "Configure IPv6-to-IPv4 translation",
+            "netconf-yang" => "Configure the NETCONF service",
+            "ntp" => "Configure Network Time Protocol",
+            "policy-map" => "Configure traffic policy actions",
+            "ptp" => "Configure Precision Time Protocol",
+            "radius-server" => "Configure RADIUS servers",
+            "restconf" => "Configure the RESTCONF service",
+            "route-map" => "Configure routing policy",
+            "router" => "Configure a routing process",
+            "service" => "Configure device services",
+            "snmp-server" => "Configure SNMP",
+            "tacacs-server" => "Configure TACACS+ servers",
+            "track" => "Configure object tracking",
+            "username" => "Configure a local user",
+            "vlan" => "Configure a VLAN",
+            "spanning-tree" => "Configure loop prevention for switched links",
+            "description" => "Set the interface description",
+            "shutdown" => "Administratively disable the interface",
+            "switchport" => "Configure Layer 2 port settings",
+            "network" => "Select networks for the routing process",
+            "redistribute" => "Import routes from another source",
+            "passive-interface" => "Suppress routing updates or adjacencies on an interface",
+            "permit" => "Allow matching traffic",
+            "deny" => "Reject matching traffic",
+            "vrf" => "Configure a virtual routing instance",
+            "mac" => "Configure MAC settings",
+            "mac-address-table" => "Configure the MAC address table",
+            "port-channel" => "Configure a link aggregation group",
+            "monitor" => "Configure traffic monitoring",
+            "encapsulation" => "Set interface encapsulation",
+            "bandwidth" => "Set the interface bandwidth metric",
+            "speed" => "Set the interface link speed",
+            "duplex" => "Set the interface duplex mode",
+            "channel-group" => "Assign a port to a link aggregation group",
+            "router-id" => "Set the routing process identifier",
+            "standby" => "Configure HSRP",
+            "vrrp" => "Configure VRRP",
+            "glbp" => "Configure GLBP",
+            "mpls" => "Configure MPLS",
+            "bfd" => "Configure Bidirectional Forwarding Detection",
+            "isis" => "Configure IS-IS",
+            "remark" => "Add an access list comment",
+            "neighbor" => "Configure a routing neighbor",
+            "address-family" => "Enter an address-family configuration mode",
+            _ => ""
+        };
+
         public string Help(string typed)
         {
             if(IsAsa && !typed.Contains('|'))return string.Join("\n",AsaCandidates(typed,typed.EndsWith(' ')).Select(x=>"  "+x));
@@ -1448,6 +1541,20 @@ namespace CertExamStudio_V2._0
                 if(tail.Contains(' '))return "  LINE  Case-sensitive regular expression";
                 return string.Join("\n",new[]{"include","exclude","begin","section"}.Where(x=>x.StartsWith(tail,StringComparison.OrdinalIgnoreCase)).Select(x=>"  "+x));
             }
+            if (string.IsNullOrWhiteSpace(typed))
+            {
+                var commands = GrammarForMode(_mode).Select(rule => rule[0])
+                    .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(command => command, StringComparer.OrdinalIgnoreCase).ToArray();
+                if (commands.Length == 0) return "% No matching commands.";
+                int width = commands.Max(command => command.Length) + 3;
+                return string.Join("\n", commands.Select(command =>
+                {
+                    string description = DescribeHelpCommand(command, _mode);
+                    return "  " + (description.Length == 0 ? command : command.PadRight(width) + description);
+                }));
+            }
+
+
             // ? immediately after a token displays completions; ? following whitespace displays next-token choices.
             var words = Words(typed);
             int pingIndex = _mode >= 2 ? 1 : 0;
