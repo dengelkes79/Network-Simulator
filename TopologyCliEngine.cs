@@ -1531,7 +1531,75 @@ namespace CertExamStudio_V2._0
             _ => ""
         };
 
-        public string Help(string typed)
+        private string DescribeContextHelp(string typed, string output)
+        {
+            var lines = output.Split('\n');
+            var words = Words(typed);
+            int length = typed.Length > 0 && char.IsWhiteSpace(typed[^1]) ? words.Length : Math.Max(0, words.Length - 1);
+            var context = words.Take(length).Select(word => word.ToLowerInvariant()).ToArray();
+            if (context.FirstOrDefault() == "do") context = context[1..];
+            var path = string.Join(" ", context);
+            int width = lines.Where(line => line.StartsWith("  ", StringComparison.Ordinal))
+                .Select(line => line.Trim()).Where(line => line.Length > 0 && !line.Any(char.IsWhiteSpace))
+                .Select(line => line.Length).DefaultIfEmpty().Max() + 3;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (!lines[i].StartsWith("  ", StringComparison.Ordinal)) continue;
+                var token = lines[i].Trim();
+                if (token.Length == 0 || token == "<cr>" || token.Any(char.IsWhiteSpace)) continue;
+                lines[i] = "  " + token.PadRight(width) + DescribeHelpOption(path, token);
+            }
+            return string.Join("\n", lines);
+        }
+
+        private string DescribeHelpOption(string path, string token)
+        {
+            string option = token.ToLowerInvariant();
+            if (path.Length == 0 && DescribeHelpCommand(option, _mode) is { Length: > 0 } command)
+                return command;
+            if (path == "show" && SwitchShowDescription(option) is { Length: > 0 } show)
+                return show;
+            return (path, option) switch
+            {
+                ("aaa", "accounting") => "Configure accounting method lists",
+                ("aaa", "authentication") => "Configure authentication method lists",
+                ("aaa", "authorization") => "Configure authorization method lists",
+                ("aaa", "new-model") => "Enable AAA services",
+                ("show ntp", "associations") => "Display NTP peers and synchronization details",
+                ("show ntp", "status") => "Display the local NTP synchronization status",
+                ("show ptp", "clock") => "Display the local PTP clock",
+                ("show ptp", "port") => "Display PTP port state",
+                ("show cdp" or "show lldp", "entry") => "Display information for a named neighbor",
+                ("show cdp" or "show lldp", "interface") => "Display protocol settings on local interfaces",
+                ("show cdp" or "show lldp", "neighbors") => "Display discovered neighbors",
+                ("show cdp" or "show lldp", "traffic") => "Display protocol packet counters",
+                ("show cdp neighbors" or "show lldp neighbors", "detail") => "Include detailed neighbor information",
+                ("ping" or "traceroute", "ipv6") => "Use IPv6 for the test",
+                ("ssh", "-l") => "Specify the remote login username",
+                (_, "<destination>") => "Enter the destination address or hostname",
+                (_, "<interface>") => "Enter an interface name",
+                (_, "<name>") => "Enter a name",
+                (_, "<vlan>") => "Enter a VLAN ID",
+                (_, "<as>") => "Enter an autonomous system number",
+                (_, "<process>") => "Enter a routing process ID",
+                (_, "<prefix>") => "Enter a network prefix",
+                (_, "<mask>") => "Enter a subnet mask",
+                (_, "include") when path.Contains('|') => "Display lines that match the expression",
+                (_, "exclude") when path.Contains('|') => "Omit lines that match the expression",
+                (_, "begin") when path.Contains('|') => "Start output at the first matching line",
+                (_, "section") when path.Contains('|') => "Display matching sections",
+                _ when token.StartsWith('<') && token.EndsWith('>') =>
+                    $"Enter the {token[1..^1].Replace('-', ' ')} value for '{path}'",
+                _ when path.StartsWith("no ", StringComparison.Ordinal) => $"Remove or reset '{path[3..]} {token}'",
+                _ when path.StartsWith("show ", StringComparison.Ordinal) => $"Display '{path[5..]} {token}' information",
+                _ when path.Length == 0 => $"Run the '{token}' command in this mode",
+                _ => $"Use '{token}' with '{path}'"
+            };
+        }
+
+        public string Help(string typed) => DescribeContextHelp(typed, HelpCore(typed));
+
+        private string HelpCore(string typed)
         {
             if(IsAsa && !typed.Contains('|'))return string.Join("\n",AsaCandidates(typed,typed.EndsWith(' ')).Select(x=>"  "+x));
             int pipe=typed.IndexOf('|');
